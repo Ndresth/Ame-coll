@@ -15,32 +15,34 @@ npm run probar     # corre las pruebas
 
 ### Agregar bolsos
 
-1. Pon las fotos en `tienda/catalogo/fotos/`: verticales (4:5) y de menos de 500 KB.
-2. Agrega el bolso en `tienda/catalogo/productos.json` y borra los que tengan `"ejemplo": true`.
+El catálogo está vacío. La tienda solo muestra fotos reales de los bolsos que se venden.
+
+1. Pon las fotos en `tienda/catalogo/fotos/`: JPG, PNG o WebP, verticales (4:5) y de menos de 500 KB.
+2. Agrega el bolso en `tienda/catalogo/productos.json`.
 3. Escribe el costo en `tienda/catalogo/costos.csv` y corre `npm run precios`.
 4. Corre `npm run construir`. Si falta un dato o una foto, te dice cuál.
 
 ```json
 {
-  "id": "camelia",
-  "nombre": "Camelia",
-  "tipo": "Hombro",
-  "descripcion": "Media luna con correa corta y dije de flor.",
-  "medidas": "28 x 16 x 8 cm",
+  "id": "tote-clasico",
+  "nombre": "Tote clásico",
+  "tipo": "Tote",
+  "descripcion": "Amplio, con dos asas y cierre de cremallera.",
+  "medidas": "32 x 28 x 14 cm",
   "colores": [
-    { "nombre": "Café", "hex": "#401E12", "fotos": ["camelia-1.jpg", "camelia-2.jpg"] },
-    { "nombre": "Rosa", "hex": "#F4BCC5", "fotos": ["camelia-rosa.jpg"], "agotado": true }
+    { "nombre": "Café", "hex": "#401E12", "fotos": ["tote-cafe-1.jpg", "tote-cafe-2.jpg"] },
+    { "nombre": "Rosa", "hex": "#F4BCC5", "fotos": ["tote-rosa.jpg"], "agotado": true }
   ]
 }
 ```
 
-Son opcionales `medidas`, `material`, `incluye`, `agotado` (por color) y `destacado` (tarjeta grande, úsalo en uno solo).
+Son opcionales `medidas`, `material`, `incluye`, `agotado` (por color) y `destacado` (su foto va en la portada; si ninguno lo tiene, va la del primer bolso disponible).
 
 ### Precios
 
 Precio de venta = costo al por mayor + entre $44.000 y $49.000, terminado en 9.000. Un costo de $155.000 queda en $199.000.
 
-`costos.csv` no se sube a git, porque el repositorio es público. Para crearlo, copia `costos.ejemplo.csv`. La construcción se detiene si encuentra un costo dentro de `productos.json`.
+`costos.csv` no se sube a git, porque el repositorio es público. Lleva una línea por bolso con el formato `id;costo`, por ejemplo `tote-clasico;155000`. La construcción se detiene si encuentra un costo dentro de `productos.json`.
 
 ### Ajustes
 

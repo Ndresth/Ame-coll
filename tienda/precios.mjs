@@ -29,7 +29,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const archivo = process.argv[2] ?? fileURLToPath(new URL('catalogo/costos.csv', import.meta.url));
   const ruta = new URL('catalogo/productos.json', import.meta.url);
   if (!fs.existsSync(archivo)) {
-    console.error(`No encuentro ${archivo}. Copia catalogo/costos.ejemplo.csv como catalogo/costos.csv y escribe tus costos.`);
+    console.error(`No encuentro ${archivo}. Créalo con una línea por bolso: id;costo`);
     process.exit(1);
   }
   const costos = leerCostos(fs.readFileSync(archivo, 'utf8'));

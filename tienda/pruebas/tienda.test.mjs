@@ -31,23 +31,19 @@ test('rechaza costos mal escritos', () => {
 });
 
 test('lee costos con punto y coma o coma, puntos y signo de pesos', () => {
-  const costos = leerCostos('id;costo\r\ncamelia;$155.000\r\n\r\ndalia,150000\n');
-  assert.deepEqual([...costos], [['camelia', 155000], ['dalia', 150000]]);
+  const costos = leerCostos('id;costo\r\ntote;$155.000\r\n\r\nsobre,150000\n');
+  assert.deepEqual([...costos], [['tote', 155000], ['sobre', 150000]]);
 });
 
 test('arma el mensaje del pedido con el total', () => {
-  const lineas = [{ cantidad: 2, nombre: 'Camelia', color: 'Café', precio: 199000 }, { cantidad: 1, nombre: 'Lirio', color: 'Rosa', precio: 139000 }];
+  const lineas = [{ cantidad: 2, nombre: 'Tote', color: 'Café', precio: 199000 }, { cantidad: 1, nombre: 'Sobre', color: 'Rosa', precio: 139000 }];
   assert.equal(total(lineas), 537000);
-  assert.equal(mensajePedido(lineas), 'Hola AMÉ, quiero hacer este pedido:\n2 x Camelia, café: $398.000\n1 x Lirio, rosa: $139.000\nTotal: $537.000');
+  assert.equal(mensajePedido(lineas), 'Hola AMÉ, quiero hacer este pedido:\n2 x Tote, café: $398.000\n1 x Sobre, rosa: $139.000\nTotal: $537.000');
   assert.equal(new URL(enlaceWhatsApp('573005550123', 'café & más')).searchParams.get('text'), 'café & más');
   assert.equal(pesos(1250000), '$1.250.000');
 });
 
-test('construye el catálogo del repositorio sin enlaces rotos ni costos', t => {
-  const salida = path.join(temporal(t), 'dist');
-  construir({ ajustes, salida });
-  const productos = JSON.parse(fs.readFileSync(new URL('../catalogo/productos.json', import.meta.url), 'utf8'));
-  assert.equal(archivos(path.join(salida, 'bolsos')).length, productos.length);
+function sinEnlacesRotosNiCostos(salida) {
   for (const archivo of archivos(salida)) {
     if (/\.(html|js|css)$/.test(archivo)) assert.doesNotMatch(fs.readFileSync(archivo, 'utf8'), /"costo"|costos\.csv/, archivo);
     if (!archivo.endsWith('.html')) continue;
@@ -57,6 +53,33 @@ test('construye el catálogo del repositorio sin enlaces rotos ni costos', t => 
       assert.ok(fs.existsSync(path.resolve(path.dirname(archivo), decodeURIComponent(ruta))), `${path.basename(archivo)} apunta a ${ruta}`);
     }
   }
+}
+
+test('construye el catálogo del repositorio sin enlaces rotos ni costos', t => {
+  const salida = path.join(temporal(t), 'dist');
+  construir({ ajustes, salida });
+  const productos = JSON.parse(fs.readFileSync(new URL('../catalogo/productos.json', import.meta.url), 'utf8'));
+  assert.equal(archivos(path.join(salida, 'bolsos')).length, productos.length);
+  sinEnlacesRotosNiCostos(salida);
+});
+
+test('con el catálogo vacío avisa y no muestra filtros ni un pedido inventado', t => {
+  const salida = path.join(temporal(t), 'dist');
+  assert.ok(construir({ ajustes, salida, productos: [] }).some(a => /vacío/.test(a)));
+  const html = fs.readFileSync(path.join(salida, 'index.html'), 'utf8');
+  assert.match(html, /Estamos preparando el catálogo/);
+  assert.match(html, /wa\.me\/573005550123\?text=/);
+  assert.doesNotMatch(html, /class="filtros"|class="burbuja"|Ver bolsos<\/a>\s*<\/div>\s*<div class="dije"/);
+  sinEnlacesRotosNiCostos(salida);
+});
+
+test('la portada usa la foto del bolso destacado que esté disponible', t => {
+  const dir = conFoto(temporal(t)), salida = path.join(dir, 'dist');
+  const agotado = [{ nombre: 'Café', hex: '#401E12', fotos: ['foto.jpg'], agotado: true }];
+  const portada = productos => { construir({ ajustes, salida, carpetaFotos: dir, productos }); sinEnlacesRotosNiCostos(salida); return fs.readFileSync(path.join(salida, 'index.html'), 'utf8').match(/class="portada-foto" href="bolsos\/([^.]+)\.html"/)?.[1]; };
+  assert.equal(portada([bolso({ id: 'uno' }), bolso({ id: 'dos', destacado: true })]), 'dos');
+  assert.equal(portada([bolso({ id: 'uno', colores: agotado }), bolso({ id: 'dos' })]), 'dos');
+  assert.equal(portada([bolso({ id: 'uno', colores: agotado })]), undefined);
 });
 
 test('la ficha compartida lleva la foto real del bolso y escapa el texto', t => {
@@ -74,6 +97,7 @@ test('frena la construcción si el catálogo tiene errores', t => {
   falla({ precio: '199.000' }, /número entero/);
   falla({ id: 'Con Espacio' }, /"id"/);
   falla({ colores: [{ nombre: 'Café', hex: '#401E12', fotos: ['no-esta.jpg'] }] }, /no existe catalogo\/fotos\/no-esta\.jpg/);
+  falla({ colores: [{ nombre: 'Café', hex: '#401E12', fotos: ['iphone.HEIC'] }] }, /usa JPG, PNG o WebP/);
   assert.throws(() => construir({ ajustes: { ...ajustes, whatsapp: '+57 300' }, salida }), /whatsapp/);
   assert.ok(!fs.existsSync(salida), 'no debe escribir nada si falla');
 });

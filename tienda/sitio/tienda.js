@@ -84,7 +84,6 @@ if (rejilla) {
     const tipo = $('.filtros [aria-pressed="true"]').dataset.tipo, orden = $('#orden').value;
     const visibles = tarjetas.filter(t => !tipo || t.dataset.tipo === tipo);
     if (orden) visibles.sort((a, b) => (a.dataset.precio - b.dataset.precio) * (orden === 'menor' ? 1 : -1));
-    rejilla.classList.toggle('pareja', Boolean(tipo || orden)); // sin tarjeta grande cuando se filtra u ordena
     rejilla.replaceChildren(...visibles);
     $('#resultado').textContent = `${visibles.length} ${visibles.length === 1 ? 'modelo' : 'modelos'}`;
   };

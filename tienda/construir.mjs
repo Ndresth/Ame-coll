@@ -10,6 +10,7 @@ const esc = texto => String(texto).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)
 const leerJSON = ruta => JSON.parse(fs.readFileSync(path.join(AQUI, ruta), 'utf8'));
 const NOMBRE = 'AMÉ Bags & Accessories';
 const agotado = bolso => bolso.colores.every(c => c.agotado);
+const colorInicial = bolso => bolso.colores.find(c => !c.agotado) ?? bolso.colores[0];
 
 // ---------- Revisión del catálogo ----------
 export function revisar(productos, carpetaFotos) {
@@ -26,7 +27,10 @@ export function revisar(productos, carpetaFotos) {
     for (const c of b.colores ?? []) {
       if (!c.nombre || !/^#[0-9a-f]{6}$/i.test(c.hex ?? '')) falla('cada color lleva "nombre" y "hex", por ejemplo #401E12');
       if (!c.fotos?.length) falla(`el color ${c.nombre} no tiene fotos`);
-      for (const foto of c.fotos ?? []) if (!fs.existsSync(path.join(carpetaFotos, foto))) falla(`no existe catalogo/fotos/${foto}`);
+      for (const foto of c.fotos ?? []) {
+        if (!/\.(jpe?g|png|webp)$/i.test(foto)) falla(`${foto} no abre en todos los navegadores: usa JPG, PNG o WebP`);
+        else if (!fs.existsSync(path.join(carpetaFotos, foto))) falla(`no existe catalogo/fotos/${foto}`);
+      }
     }
   });
   if (fallas.length) throw new Error(`El catálogo tiene ${fallas.length} problema(s):\n- ${fallas.join('\n- ')}`);
@@ -85,21 +89,21 @@ ${cuerpo}
 `;
 }
 
-const muestra = (hay, texto) => hay ? `<p class="muestra">${texto}</p>` : '';
-
-const tarjeta = (b, raiz, nivel = 'h3') => {
-  const principal = b.colores.find(c => !c.agotado) ?? b.colores[0];
-  return `<li class="bolso${b.destacado ? ' destacado' : ''}" data-tipo="${esc(b.tipo)}" data-precio="${b.precio}"><a href="${raiz}bolsos/${b.id}.html">
+const tarjeta = (b, raiz) => {
+  const principal = colorInicial(b);
+  return `<li class="bolso" data-tipo="${esc(b.tipo)}" data-precio="${b.precio}"><a href="${raiz}bolsos/${b.id}.html">
   <img src="${raiz}fotos/${esc(principal.fotos[0])}" alt="${esc(`${b.nombre} en ${principal.nombre.toLowerCase()}`)}" width="800" height="1000" loading="lazy">
-  <${nivel}>${esc(b.nombre)}</${nivel}><span class="precio">${agotado(b) ? 'Agotado' : pesos(b.precio)}</span>
+  <h3>${esc(b.nombre)}</h3><span class="precio">${agotado(b) ? 'Agotado' : pesos(b.precio)}</span>
   <span class="tipo">${esc(b.tipo)}</span><span class="tonos" role="img" aria-label="Colores: ${esc(b.colores.map(c => c.nombre).join(', '))}">${b.colores.map(c => `<i style="background:${c.hex}"></i>`).join('')}</span>
 </a></li>`;
 };
 
 function inicio(productos, ajustes) {
   const tipos = [...new Set(productos.map(b => b.tipo))];
-  const b = productos.find(p => !agotado(p)), color = b?.colores.find(c => !c.agotado);
-  const pedido = b ? mensajePedido([{ cantidad: 1, nombre: b.nombre, color: color.nombre, precio: b.precio }]) : '';
+  // La portada muestra la foto real de un bolso a la venta: el "destacado" o, si no hay, el primero disponible
+  const disponibles = productos.filter(b => !agotado(b));
+  const b = disponibles.find(d => d.destacado) ?? disponibles[0], color = b && colorInicial(b);
+  const pedido = b && mensajePedido([{ cantidad: 1, nombre: b.nombre, color: color.nombre, precio: b.precio }]);
   return pagina({
     titulo: 'AMÉ Bags & Accessories: bolsos de mujer', raiz: '', ruta: '', imagen: 'marca/compartir.jpg', ajustes,
     descripcion: 'Bolsos de mujer femeninos, atemporales y chic. Elige el tuyo, escoge el color y pídelo por WhatsApp.',
@@ -107,21 +111,22 @@ function inicio(productos, ajustes) {
   <div class="portada-texto">
     <h1>Bolsos femeninos, atemporales y chic sin esfuerzo</h1>
     <p>Elige el tuyo, escoge el color y pídelo por WhatsApp.</p>
-    <a class="boton" href="#bolsos">Ver bolsos</a>
+    ${b ? '<a class="boton" href="#bolsos">Ver bolsos</a>' : ''}
   </div>
-  <img src="portada.jpg" alt="Bolso de hombro café con la placa AMÉ y un dije de flor rosada" width="1656" height="1138" fetchpriority="high">
+  ${b ? `<a class="portada-foto" href="bolsos/${b.id}.html"><img src="fotos/${esc(color.fotos[0])}" alt="${esc(`${b.nombre} en ${color.nombre.toLowerCase()}`)}" width="800" height="1000" fetchpriority="high"><span>${esc(b.nombre)} <strong>${pesos(b.precio)}</strong></span></a>` : '<div class="dije"><img src="marca/isotipo.svg" alt="" width="360" height="330"></div>'}
 </section>
 <section class="catalogo" id="bolsos">
-  <div class="catalogo-cabeza">
+${productos.length ? `  <div class="catalogo-cabeza">
     <h2>Bolsos</h2>
     <p id="resultado" role="status">${productos.length} ${productos.length === 1 ? 'modelo' : 'modelos'}</p>
     <label for="orden"><span>Ordenar </span><select id="orden"><option value="">Destacados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option></select></label>
   </div>
   <div class="filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos</button>${tipos.map(t => `<button type="button" data-tipo="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
-  ${muestra(productos.some(p => p.ejemplo), 'Catálogo de muestra: estos bolsos son ejemplos y todavía no están a la venta.')}
   <ul class="rejilla" id="rejilla">
 ${productos.map(p => tarjeta(p, '')).join('\n')}
-  </ul>
+  </ul>` : `  <h2>Bolsos</h2>
+  <p class="vacio">Estamos preparando el catálogo. Muy pronto verás aquí cada bolso con sus fotos, colores y precio.</p>
+  ${ajustes.whatsapp ? `<a class="boton" href="${esc(enlaceWhatsApp(ajustes.whatsapp, 'Hola AMÉ, ¿qué bolsos tienen disponibles?'))}" target="_blank" rel="noopener">Preguntar por WhatsApp</a>` : ''}`}
 </section>
 <section class="compra" id="como-comprar">
   <div>
@@ -132,22 +137,21 @@ ${productos.map(p => tarjeta(p, '')).join('\n')}
       <li><strong>Acuerda la entrega.</strong> En el chat confirmamos disponibilidad, envío y forma de pago.</li>
     </ol>
   </div>
-  <figure>
+  ${b ? `<figure>
     <figcaption>Así llega tu pedido</figcaption>
     <div class="chat"><p class="chat-nombre"><img src="marca/isotipo.svg" alt="" width="30" height="27" loading="lazy">AMÉ</p><p class="burbuja">${esc(pedido).replace(/\n/g, '<br>')}</p><p class="burbuja respuesta">¡Hola! Ya reviso si está disponible y te confirmo.</p></div>
-  </figure>
+  </figure>` : ''}
 </section>`,
   });
 }
 
 function fichaBolso(b, productos, ajustes) {
-  const inicial = b.colores.find(c => !c.agotado) ?? b.colores[0], raiz = '../';
-  const otros = [...productos.filter(o => o !== b && o.tipo === b.tipo), ...productos.filter(o => o.tipo !== b.tipo)].slice(0, 4).map(o => ({ ...o, destacado: false }));
+  const inicial = colorInicial(b), raiz = '../';
+  const otros = [...productos.filter(o => o !== b && o.tipo === b.tipo), ...productos.filter(o => o.tipo !== b.tipo)].slice(0, 4);
   const datos = [['Medidas', b.medidas], ['Material', b.material], ['Incluye', b.incluye]].filter(([, v]) => v);
-  const foto = inicial.fotos[0];
   return pagina({
     titulo: `${b.nombre}, ${pesos(b.precio)} | AMÉ`, raiz, ruta: `bolsos/${b.id}.html`, ajustes,
-    imagen: /\.svg$/i.test(foto) ? 'marca/compartir.jpg' : `fotos/${encodeURIComponent(foto)}`,
+    imagen: `fotos/${encodeURIComponent(inicial.fotos[0])}`,
     descripcion: `${b.descripcion} Colores: ${b.colores.map(c => c.nombre.toLowerCase()).join(', ')}.`,
     cuerpo: `<article class="ficha" data-id="${b.id}">
   <div class="fotos">${inicial.fotos.map((f, i) => `<img src="../fotos/${esc(f)}" alt="${esc(`${b.nombre} en ${inicial.nombre.toLowerCase()}${i ? `, foto ${i + 1}` : ''}`)}" width="800" height="1000">`).join('')}</div>
@@ -156,7 +160,6 @@ function fichaBolso(b, productos, ajustes) {
     <h1>${esc(b.nombre)}</h1>
     <p class="precio">${pesos(b.precio)}</p>
     <p>${esc(b.descripcion)}</p>
-    ${muestra(b.ejemplo, 'Bolso de ejemplo: todavía no está a la venta.')}
     <fieldset class="colores">
       <legend>Color: <span id="color-elegido">${esc(inicial.nombre)}</span></legend>
       ${b.colores.map(c => `<label${c.agotado ? ' class="agotado"' : ''}><input type="radio" name="color" value="${esc(c.nombre)}"${c === inicial ? ' checked' : ''}${c.agotado ? ' disabled' : ''}><i style="background:${c.hex}"></i>${esc(c.nombre)}${c.agotado ? ', agotado' : ''}</label>`).join('\n      ')}
@@ -182,8 +185,7 @@ export function construir({
   const avisos = [];
   if (!ajustes.whatsapp) avisos.push('Falta "whatsapp" en ajustes.json: el pedido se abre sin destinatario.');
   if (!ajustes.url) avisos.push('Falta "url" en ajustes.json: los enlaces compartidos no mostrarán foto.');
-  const ejemplos = productos.filter(b => b.ejemplo).length;
-  if (ejemplos) avisos.push(`${ejemplos} producto(s) de ejemplo en el catálogo: cámbialos antes de publicar.`);
+  if (!productos.length) avisos.push('El catálogo está vacío: agrega los bolsos en catalogo/productos.json.');
 
   fs.rmSync(salida, { recursive: true, force: true });
   fs.cpSync(path.join(AQUI, 'sitio'), salida, { recursive: true });

@@ -1,0 +1,12 @@
+{
+  "name": "ame-tienda",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "precios": "node precios.mjs",
+    "construir": "node construir.mjs",
+    "ver": "node construir.mjs && npx --yes serve dist",
+    "probar": "node --test"
+  }
+}

@@ -1,0 +1,278 @@
+[
+  {
+    "id": "camelia",
+    "nombre": "Camelia",
+    "tipo": "Hombro",
+    "precio": 199000,
+    "descripcion": "Media luna con correa corta y dije de flor.",
+    "medidas": "28 x 16 x 8 cm",
+    "destacado": true,
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Café",
+        "hex": "#401E12",
+        "fotos": [
+          "camelia-cafe.svg"
+        ]
+      },
+      {
+        "nombre": "Rosa",
+        "hex": "#F4BCC5",
+        "fotos": [
+          "camelia-rosa.svg"
+        ]
+      },
+      {
+        "nombre": "Crema",
+        "hex": "#F4DAC9",
+        "fotos": [
+          "camelia-crema.svg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dalia",
+    "nombre": "Dalia",
+    "tipo": "De mano",
+    "precio": 199000,
+    "descripcion": "Estructurado, con solapa, broche metálico y asa superior.",
+    "medidas": "24 x 18 x 9 cm",
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Rosa",
+        "hex": "#F4BCC5",
+        "fotos": [
+          "dalia-rosa.svg"
+        ]
+      },
+      {
+        "nombre": "Negro",
+        "hex": "#241C1A",
+        "fotos": [
+          "dalia-negro.svg"
+        ]
+      },
+      {
+        "nombre": "Rosa viejo",
+        "hex": "#A45D59",
+        "fotos": [
+          "dalia-viejo.svg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "magnolia",
+    "nombre": "Magnolia",
+    "tipo": "Tote",
+    "precio": 209000,
+    "descripcion": "Amplio y abierto, con dos asas largas para llevar al hombro.",
+    "medidas": "36 x 28 x 14 cm",
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Crema",
+        "hex": "#F4DAC9",
+        "fotos": [
+          "magnolia-crema.svg"
+        ]
+      },
+      {
+        "nombre": "Café",
+        "hex": "#401E12",
+        "fotos": [
+          "magnolia-cafe.svg"
+        ]
+      },
+      {
+        "nombre": "Negro",
+        "hex": "#241C1A",
+        "fotos": [
+          "magnolia-negro.svg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jazmin",
+    "nombre": "Jazmín",
+    "tipo": "Cruzado",
+    "precio": 169000,
+    "descripcion": "Compacto, con cremallera, bolsillo frontal y correa ancha.",
+    "medidas": "22 x 15 x 7 cm",
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Rosa viejo",
+        "hex": "#A45D59",
+        "fotos": [
+          "jazmin-viejo.svg"
+        ]
+      },
+      {
+        "nombre": "Café",
+        "hex": "#401E12",
+        "fotos": [
+          "jazmin-cafe.svg"
+        ]
+      },
+      {
+        "nombre": "Negro",
+        "hex": "#241C1A",
+        "fotos": [
+          "jazmin-negro.svg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gardenia",
+    "nombre": "Gardenia",
+    "tipo": "De mano",
+    "precio": 189000,
+    "descripcion": "Forma redondeada, doble asa y cremallera de lado a lado.",
+    "medidas": "30 x 20 x 14 cm",
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "hex": "#241C1A",
+        "fotos": [
+          "gardenia-negro.svg"
+        ]
+      },
+      {
+        "nombre": "Crema",
+        "hex": "#F4DAC9",
+        "fotos": [
+          "gardenia-crema.svg"
+        ]
+      },
+      {
+        "nombre": "Rosa",
+        "hex": "#F4BCC5",
+        "fotos": [
+          "gardenia-rosa.svg"
+        ],
+        "agotado": true
+      }
+    ]
+  },
+  {
+    "id": "azalea",
+    "nombre": "Azalea",
+    "tipo": "Hombro",
+    "precio": 179000,
+    "descripcion": "Tipo saco, con cordón de ajuste y borlas.",
+    "medidas": "24 x 26 x 14 cm",
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Café",
+        "hex": "#401E12",
+        "fotos": [
+          "azalea-cafe.svg"
+        ]
+      },
+      {
+        "nombre": "Rosa viejo",
+        "hex": "#A45D59",
+        "fotos": [
+          "azalea-viejo.svg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "violeta",
+    "nombre": "Violeta",
+    "tipo": "Cruzado",
+    "precio": 179000,
+    "descripcion": "Solapa curva con broche de flor y cadena dorada.",
+    "medidas": "23 x 15 x 6 cm",
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Rosa",
+        "hex": "#F4BCC5",
+        "fotos": [
+          "violeta-rosa.svg"
+        ]
+      },
+      {
+        "nombre": "Café",
+        "hex": "#401E12",
+        "fotos": [
+          "violeta-cafe.svg"
+        ]
+      },
+      {
+        "nombre": "Negro",
+        "hex": "#241C1A",
+        "fotos": [
+          "violeta-negro.svg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "amapola",
+    "nombre": "Amapola",
+    "tipo": "Hombro",
+    "precio": 189000,
+    "descripcion": "De caída suave, con la correa integrada al cuerpo.",
+    "medidas": "34 x 30 x 12 cm",
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Rosa viejo",
+        "hex": "#A45D59",
+        "fotos": [
+          "amapola-viejo.svg"
+        ]
+      },
+      {
+        "nombre": "Crema",
+        "hex": "#F4DAC9",
+        "fotos": [
+          "amapola-crema.svg"
+        ]
+      },
+      {
+        "nombre": "Café",
+        "hex": "#401E12",
+        "fotos": [
+          "amapola-cafe.svg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lirio",
+    "nombre": "Lirio",
+    "tipo": "Sobre",
+    "precio": 139000,
+    "descripcion": "Sobre de noche con filo dorado y correa de muñeca.",
+    "medidas": "27 x 14 x 3 cm",
+    "ejemplo": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "hex": "#241C1A",
+        "fotos": [
+          "lirio-negro.svg"
+        ]
+      },
+      {
+        "nombre": "Rosa",
+        "hex": "#F4BCC5",
+        "fotos": [
+          "lirio-rosa.svg"
+        ]
+      }
+    ]
+  }
+]
